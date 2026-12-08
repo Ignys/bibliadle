@@ -3,8 +3,14 @@ import { createPortal } from 'react-dom';
 import { BookOpen, Check, ChevronDown, Search } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BOOKS, BOOK_BY_ID, normalizeText, type BibleBook } from '../data/books';
-interface Props {value:string;onChange:(id:string)=>void;disabled?:boolean}
-export function BookPicker({value,onChange,disabled}:Props){
+// Aceita o nome digitado sem clicar na lista: nome exato, ou o único livro que contém o texto.
+function matchBook(text:string){
+  const q=normalizeText(text);if(!q)return undefined;
+  const hits=BOOKS.filter(book=>normalizeText(book.name).includes(q));
+  return hits.find(book=>normalizeText(book.name)===q)??(hits.length===1?hits[0]:undefined);
+}
+interface Props {value:string;onChange:(id:string)=>void;disabled?:boolean;known?:boolean}
+export function BookPicker({value,onChange,disabled,known}:Props){
   const [query,setQuery]=useState(BOOK_BY_ID.get(value)?.name??'');
   const [open,setOpen]=useState(false);
   const [active,setActive]=useState(0);
@@ -18,12 +24,12 @@ export function BookPicker({value,onChange,disabled}:Props){
   useEffect(()=>{const close=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node)&&!menu.current?.contains(event.target as Node)){setOpen(false);setQuery(BOOK_BY_ID.get(value)?.name??'');}};document.addEventListener('pointerdown',close);return()=>document.removeEventListener('pointerdown',close);},[value]);
   const filtered=useMemo(()=>{const q=normalizeText(query);return !q||BOOK_BY_ID.get(value)?.name===query?BOOKS:BOOKS.filter(book=>normalizeText(book.name).includes(q));},[value,query]);
   function choose(book:BibleBook){onChange(book.id);setQuery(book.name);setOpen(false);setActive(0);}
-  return <div className="relative min-w-0" ref={root}>
-    <label htmlFor="book-picker" className="field-label">Livro</label>
+  return <div className={`relative min-w-0${known?' field-known':''}`} ref={root}>
+    <label htmlFor="book-picker" className="field-label">Livro{known&&<Check size={13} aria-label="acertado"/>}</label>
     <div ref={control} className={`field-control ${open?'field-control-focus':''}`}><BookOpen size={17} className="text-amber-700/80 [[data-theme=dark]_&]:text-amber-300/70 shrink-0"/>
       <input ref={input} id="book-picker" role="combobox" aria-label="Escolha o livro da Bíblia" aria-expanded={open} aria-controls="book-options" aria-autocomplete="list" autoComplete="off" spellCheck={false} disabled={disabled} placeholder="Selecione o livro..." value={query} className="field-input"
         onFocus={()=>{setOpen(true);setActive(0);}}
-        onChange={event=>{setQuery(event.target.value);onChange('');setActive(0);setOpen(true);}}
+        onChange={event=>{setQuery(event.target.value);onChange(matchBook(event.target.value)?.id??'');setActive(0);setOpen(true);}}
         onKeyDown={event=>{if(event.key==='Escape')setOpen(false);if(event.key==='ArrowDown'){event.preventDefault();setOpen(true);setActive(n=>Math.min(n+1,filtered.length-1));}if(event.key==='ArrowUp'){event.preventDefault();setActive(n=>Math.max(n-1,0));}if(event.key==='Enter'&&open&&filtered[active]){event.preventDefault();choose(filtered[active]);}}}/>
       <button type="button" className="icon-in-field" aria-label="Abrir lista de livros" disabled={disabled} onClick={()=>{setOpen(!open);input.current?.focus();}}>{open?<Search size={16}/>:<ChevronDown size={17}/>}</button>
     </div>

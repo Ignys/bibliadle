@@ -1,4 +1,4 @@
-# Bibliadle 📖
+# Scriptle 📖
 
 Um jogo diário inspirado em LoLdle: leia um versículo e adivinhe **livro, capítulo e versículo**. Feedback verde indica acerto e feedback vermelho com setas indica se a resposta está antes/depois ou é numericamente maior/menor.
 
@@ -9,7 +9,7 @@ Um jogo diário inspirado em LoLdle: leia um versículo e adivinhe **livro, cap�
 - Lucide React
 - Motion for React (`motion/react`, sucessor do Framer Motion)
 - `localStorage` para tentativas e estatísticas (sem backend)
-- API pública [Midvash](https://github.com/midvash/bible-api) para o texto bíblico, na **Almeida 1819 (domínio público)**
+- [API.Bible](https://scripture.api.bible) para o texto bíblico, nas traduções **NAA**, **NVT** e **NTLH** (licenciadas)
 
 ## Rodar localmente
 
@@ -46,7 +46,7 @@ npm run preview
 
 Os desafios iniciais estão em `src/data/dailyVerses.ts`. É um catálogo curado, que gira em ciclos determinísticos. Adicione referências ao catálogo para expandi-lo. A escolha se baseia na data, não em `Math.random()`.
 
-O texto do versículo é consultado em tempo de execução na API Midvash (`GET /v1/almeida-livre/{book}/{chapter}/{verse}`). A fonte textual é [Almeida 1819](https://github.com/midvash/bible-data), declarada como domínio público pelo distribuidor. Não é preciso chave de API. **O texto requer conexão com a internet**; em caso de indisponibilidade, há um botão para tentar novamente. Não são usadas NAA, NVI ou outras traduções protegidas.
+O texto do versículo é consultado em tempo de execução na API.Bible (`GET /v1/bibles/{bibleId}/verses/{USFM}.{cap}.{vers}`). É preciso definir `VITE_API_BIBLE_KEY` no `.env` (local) e nas variáveis de ambiente da Vercel. **O texto requer conexão com a internet**; em caso de indisponibilidade, há um botão para tentar novamente. O crédito de cada tradução aparece abaixo do versículo.
 
 **Nota:** o formulário valida livros existentes, capítulos e o intervalo geral de versículos (1–176), mas ainda não valida o máximo de versículos de cada capítulo individualmente. Isso é uma melhoria recomendada antes de escalar o jogo.
 
@@ -61,9 +61,9 @@ git init
 npm install
 npm run build
 git add .
-git commit -m "feat: lançar Bibliadle"
+git commit -m "feat: lançar Scriptle"
 git branch -M main
-git remote add origin https://github.com/SEU_USUARIO/bibliadle.git
+git remote add origin https://github.com/SEU_USUARIO/scriptle.git
 git push -u origin main
 ```
 
